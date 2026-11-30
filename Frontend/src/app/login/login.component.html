@@ -4,13 +4,13 @@
 
     <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" novalidate>
       <div class="field">
-        <label for="username">Username</label>
+        <label for="email">Email</label>
         <input
-          id="username"
-          type="text"
-          formControlName="username"
+          id="email"
+          type="email"
+          formControlName="email"
           autocomplete="username"
-          placeholder="Enter your username"
+          placeholder="Enter your email"
         />
       </div>
 
@@ -36,6 +36,9 @@
 
     <p class="footer-text">
       New here? <a routerLink="/register">Create an account</a>
+    </p>
+    <p class="footer-text">
+      <a routerLink="/forgot-password">Forgot password?</a>
     </p>
   </section>
 </main>

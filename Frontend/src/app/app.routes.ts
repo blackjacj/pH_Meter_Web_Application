@@ -43,4 +43,25 @@ export const routes: Routes = [
             return import('./test-detail/test-detail.component').then((m) => m.TestDetailComponent)
         },
     },
+    {
+        path: 'forgot-password',
+        pathMatch: 'full',
+        loadComponent: () => {
+            return import('./forgot-password/forgot-password.component').then((m) => m.ForgotPasswordComponent)
+        },
+    },
+    {
+        path: 'reset-password',
+        pathMatch: 'full',
+        loadComponent: () => {
+            return import('./reset-password/reset-password.component').then((m) => m.ResetPasswordComponent)
+        },
+    },
+    {
+        path: 'account',
+        pathMatch: 'full',
+        loadComponent: () => {
+            return import('./account/account.component').then((m) => m.AccountComponent)
+        },
+    },
 ];

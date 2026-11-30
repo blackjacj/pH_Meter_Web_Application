@@ -8,8 +8,8 @@
 
     <span class="example-spacer"></span>
 
-    @if (username) {
-        <span class="username">{{ username }}</span>
+    @if (email) {
+        <button mat-button routerLink="/account">{{ email }}</button>
         <button mat-button routerLink="/tests">My Experiments</button>
         <button mat-button routerLink="/info">Arduino Setup Instructions</button>
         <button mat-button (click)="logout()">Logout</button>

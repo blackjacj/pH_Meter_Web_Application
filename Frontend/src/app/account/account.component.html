@@ -1,0 +1,72 @@
+<main class="login-page">
+  <section class="login-card">
+    <h1>My Account</h1>
+
+    <h2>Change password</h2>
+    <form [formGroup]="passwordForm" (ngSubmit)="changePassword()" novalidate>
+      <div class="field">
+        <label for="currentPassword">Current password</label>
+        <input id="currentPassword" type="password"
+               formControlName="currentPassword" autocomplete="current-password" />
+      </div>
+
+      <div class="field">
+        <label for="newPassword">New password</label>
+        <input id="newPassword" type="password" formControlName="newPassword"
+               autocomplete="new-password"/>
+        @if (passwordForm.controls.newPassword.touched && passwordForm.controls.newPassword.hasError('minlength')) {
+          <small class="hint">Password must be at least 8 characters long.</small>
+        }
+      </div>
+
+      <div class="field">
+        <label for="confirmPassword">Confirm new password</label>
+        <input id="confirmPassword" type="password" formControlName="confirmPassword"
+               autocomplete="new-password" />
+        @if (passwordForm.controls.confirmPassword.touched && passwordForm.hasError('mismatch')) {
+          <small class="hint">The passwords do not match.</small>
+        }
+      </div>
+
+      @if (passwordError) {
+        <p class="message error" role="alert">{{ passwordError }}</p>
+      }
+      @if (passwordSuccess) {
+        <p class="message success" role="status">{{ passwordSuccess }}</p>
+      }
+
+      <button type="submit" [disabled]="passwordForm.invalid || passwordLoading">
+        {{ passwordLoading ? 'Saving...' : 'Change password' }}
+      </button>
+    </form>
+
+    <hr class="divider" />
+
+    <h2>Delete account</h2>
+    <p class="subtitle">
+      This deletes your account, all of your tests, and all of their readings.
+      It cannot be undone. Download any CSV files you want to keep first.
+    </p>
+
+    @if (!showDelete) {
+      <button type="button" class="danger" (click)="showDelete = true">Delete my account</button>
+    } @else {
+      <form [formGroup]="deleteForm" (ngSubmit)="deleteAccount()" novalidate>
+        <div class="field">
+          <label for="deletePassword">Type your password to confirm</label>
+          <input id="deletePassword" type="password" formControlName="password"
+                 autocomplete="current-password" />
+        </div>
+
+        @if (deleteError) {
+          <p class="message error" role="alert">{{ deleteError }}</p>
+        }
+
+        <button type="submit" class="danger" [disabled]="deleteForm.invalid || deleteLoading">
+          {{ deleteLoading ? 'Deleting...' : 'Yes, delete everything' }}
+        </button>
+        <button type="button" class="secondary" (click)="cancelDelete()">Cancel</button>
+      </form>
+    }
+  </section>
+</main>

@@ -17,7 +17,7 @@ export class LoginComponent {
   private authS = inject(AuthService);
 
   loginForm: FormGroup = new FormGroup({
-    username: new FormControl('', Validators.required),
+    email: new FormControl('', Validators.required),
     password: new FormControl('', Validators.required)
   })
 
@@ -33,8 +33,8 @@ export class LoginComponent {
     this.http.post<any>('http://127.0.0.1:5000/login', this.loginForm.value).subscribe({
       next: (res) => {
         localStorage.setItem('token', res.access_token);
-        localStorage.setItem('username', res.username);
-        this.authS.login(res.username);
+        localStorage.setItem('email', res.email);
+        this.authS.login(res.email);
         this.loading = false;
         this.router.navigate(['/'])
       },

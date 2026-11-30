@@ -1,20 +1,22 @@
-import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
+
 
 @Injectable({
   providedIn: 'root'
 })
 export class AuthService {
+  
+  email$ = new BehaviorSubject<string | null>(localStorage.getItem('email'));
 
-  username$ = new BehaviorSubject<string | null>(localStorage.getItem('username'));
-
-  login(username: string) {
-    localStorage.setItem('username', username);
-    this.username$.next(username);
+  login(email: string) {
+    localStorage.setItem('email', email);
+    this.email$.next(email);
   }
 
   logout() {
-    localStorage.removeItem('username');
-    this.username$.next(null);
+    localStorage.removeItem('email');
+    this.email$.next(null);
   }
 }

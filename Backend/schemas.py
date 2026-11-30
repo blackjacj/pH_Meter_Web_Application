@@ -1,4 +1,4 @@
-from marshmallow import Schema, fields, validate
+from marshmallow import Schema, fields, validate, pre_load
 
 class PlainReadingSchema(Schema):
     meter = fields.Int(required=True, validate=validate.Range(min=1, max=12))
@@ -25,5 +25,31 @@ class TestSchema(PlainTestSchema):
 
 class UserSchema(Schema):
     id = fields.Int(dump_only=True)
-    username = fields.Str(required=True, validate=validate.Length(min=3, max=30))
+    email = fields.Email(required=True, validate=validate.Length(max=254))
     password = fields.Str(required=True, load_only=True, validate=validate.Length(min=8))
+
+    @pre_load
+    def clean_email(self, data, **kwargs):
+        if isinstance(data, dict) and isinstance(data.get("email"), str):
+            data = {**data, "email": data["email"].strip().lower()}
+        return data
+
+class ForgotPasswordSchema(Schema):
+    email = fields.Email(required=True, validate=validate.Length(max=254))
+
+    @pre_load
+    def clean_email(self, data, **kwargs):
+        if isinstance(data, dict) and isinstance(data.get("email"), str):
+            data = {**data, "email": data["email"].strip().lower()}
+        return data
+
+class ResetPasswordSchema(Schema):
+    token = fields.Str(required=True)
+    password = fields.Str(required=True, validate=validate.Length(min=8))
+
+class ChangePasswordSchema(Schema):
+    current_password = fields.Str(required=True)
+    new_password = fields.Str(required=True, validate=validate.Length(min=8))
+
+class DeleteAccountSchema(Schema):
+    password = fields.Str(required=True)

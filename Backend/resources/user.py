@@ -1,12 +1,16 @@
+import os, secrets, hashlib, threading
+from datetime import datetime, timedelta, timezone
 from flask.views import MethodView
 from flask_smorest import Blueprint, abort
 from passlib.hash import pbkdf2_sha256
 from flask_jwt_extended import create_access_token, create_refresh_token, get_jwt_identity, jwt_required, get_jwt
 
 from db import db
+from resources.reading import running
 from blocklist import BLOCKLIST
-from models import UserModel
-from schemas import UserSchema
+from mailer import send_email
+from models import UserModel, TestModel, ReadingModel, PasswordResetModel
+from schemas import UserSchema, ForgotPasswordSchema, ResetPasswordSchema, ChangePasswordSchema, DeleteAccountSchema
 
 blp = Blueprint("Users", "users", description="Operations on users")
 
@@ -14,11 +18,11 @@ blp = Blueprint("Users", "users", description="Operations on users")
 class UserRegister(MethodView):
     @blp.arguments(UserSchema)
     def post(self, user_data):
-        if UserModel.query.filter(UserModel.username == user_data["username"]).first():
-            abort(409, message="A user with that username already exists.")
+        if UserModel.query.filter(UserModel.email == user_data["email"]).first():
+            abort(409, message="A user with that email already exists.")
 
         user = UserModel(
-            username=user_data["username"],
+            email=user_data["email"],
             password=pbkdf2_sha256.hash(user_data["password"])
         )
         db.session.add(user)
@@ -31,14 +35,14 @@ class UserLogin(MethodView):
     @blp.arguments(UserSchema)
     def post(self, user_data):
         user = UserModel.query.filter(
-            UserModel.username == user_data["username"]
+            UserModel.email == user_data["email"]
         ).first()
 
         if user and pbkdf2_sha256.verify(user_data["password"], user.password):
             access_token = create_access_token(identity=str(user.id), fresh=True)
             refresh_token = create_refresh_token(identity=str(user.id))
-            username = user_data["username"]
-            return {"access_token": access_token, "refresh_token": refresh_token, "username": username}
+            email = user_data["email"]
+            return {"access_token": access_token, "refresh_token": refresh_token, "email": email}
 
         abort(401, message="Invalid credentials.")
 
@@ -70,3 +74,118 @@ class User(MethodView):
         db.session.delete(user)
         db.session.commit()
         return {"message": "User deleted."}, 200
+
+RESET_MINUTES = 30
+
+def now_utc():
+    # SQLite stores plain times, so keep them without a timezone
+    return datetime.now(timezone.utc).replace(tzinfo=None)
+
+def hash_token(token):
+    return hashlib.sha256(token.encode()).hexdigest()
+
+def send_in_background(to, subject, body):
+    def job():
+        try:
+            send_email(to, subject, body)
+        except Exception as e:
+            print("Could not send reset email:", e)
+    threading.Thread(target=job, daemon=True).start()
+
+@blp.route("/forgot-password")
+class ForgotPassword(MethodView):
+    @blp.arguments(ForgotPasswordSchema)
+    def post(self, data):
+        user = UserModel.query.filter_by(email=data["email"]).first()
+
+        if user:
+            PasswordResetModel.query.filter_by(user_id=user.id).delete()
+
+            token = secrets.token_urlsafe(32)
+            db.session.add(PasswordResetModel(user_id=user.id, 
+                                              token_hash=hash_token(token),
+                                              expires_at=now_utc() + timedelta(minutes=RESET_MINUTES)))
+            db.session.commit()
+
+            base = os.getenv("APP_BASE_URL", "http://localhost:4200")
+            link = f"{base}/reset-password?token={token}"
+            send_in_background(
+                user.email,
+                "Reset your password",
+                f"Use this link to choose a new password:\n\n{link}\n\n"
+                f"Expires in {RESET_MINUTES} minutes.\n"
+                "If you did not ask for this, you can ignore this email."
+            )
+
+        # the same answer whether or not the email has an account
+        return {"message": "If that email has an account, we sent a reset link."}
+
+@blp.route("/reset-password")
+class ResetPassword(MethodView):
+    @blp.arguments(ResetPasswordSchema)
+    def post(self, data):
+        reset = PasswordResetModel.query.filter_by(
+            token_hash=hash_token(data["token"])
+        ).first()
+
+        if reset is None:
+            abort(400, message="This reset link is invalid or has expired.")
+
+        if reset.expires_at < now_utc():
+            db.session.delete(reset)
+            db.session.commit()
+            abort(400, message="This reset link is invalid or has expired.")
+
+        user = db.session.get(UserModel, reset.user_id)
+        user.password = pbkdf2_sha256.hash(data["password"])
+        db.session.delete(reset)      # one use only
+        db.session.commit()
+        return {"message": "Password updated. You can log in now."}
+
+@blp.route("/account/password")
+class ChangePassword(MethodView):
+    @jwt_required()
+    @blp.arguments(ChangePasswordSchema)
+    def put(self, data):
+        user = db.session.get(UserModel, int(get_jwt_identity()))
+        if user is None:
+            abort(401, message="Account not found.")
+
+        if not pbkdf2_sha256.verify(data["current_password"], user.password):
+            abort(400, message="Current password is incorrect.")
+
+        user.password = pbkdf2_sha256.hash(data["new_password"])
+        db.session.commit()
+        return {"message": "Password updated."}
+
+@blp.route("/account")
+class Account(MethodView):
+    @jwt_required()
+    @blp.arguments(DeleteAccountSchema)
+    def delete(self, data):
+        user = db.session.get(UserModel, int(get_jwt_identity()))
+        if user is None:
+            abort(401, message="Account not found.")
+        if not pbkdf2_sha256.verify(data["password"], user.password):
+            abort(400, message="Password is incorrect.")
+
+        test_ids = [t.id for t in TestModel.query.filter_by(user_id=user.id)]
+
+        # stop any test that is still running
+        for test_id in test_ids:
+            if test_id in running:
+                running[test_id].set()
+
+        # delete readings first, then tests, then the rest
+        if test_ids:
+            ReadingModel.query.filter(
+                ReadingModel.test_id.in_(test_ids)
+            ).delete(synchronize_session=False)
+            TestModel.query.filter(
+                TestModel.id.in_(test_ids)
+            ).delete(synchronize_session=False)
+
+        PasswordResetModel.query.filter_by(user_id=user.id).delete()
+        db.session.delete(user)
+        db.session.commit()
+        return {"message": "Account deleted."}

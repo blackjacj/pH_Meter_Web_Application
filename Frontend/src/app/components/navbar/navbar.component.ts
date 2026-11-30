@@ -20,10 +20,11 @@ export class NavbarComponent implements OnInit{
 
   isLoggedIn: boolean = false;
   private authS = inject(AuthService);
-  username: string | null = null;
+  email: string | null = null;
+
 
   ngOnInit() {
-    this.authS.username$.subscribe((name) => this.username = name);
+    this.authS.email$.subscribe((name) => this.email = name);
   }
 
   private router = inject(Router);

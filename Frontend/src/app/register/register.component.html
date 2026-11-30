@@ -4,14 +4,23 @@
 
     <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
       <div class="field">
-        <label for="username">Username</label>
+        <label for="email">Email</label>
         <input
-          id="username"
+          id="email"
           type="text"
-          formControlName="username"
-          autocomplete="username"
-          placeholder="Choose a username"
+          formControlName="email"
+          autocomplete="email"
+          placeholder="Enter your email address"
         />
+        @if (form.controls.email.touched && form.controls.email.errors) {
+          @if (form.controls.email.hasError('required')) {
+            <small class="hint">Email is required.</small>
+          } @else if (form.controls.email.hasError('email') || form.controls.email.hasError('pattern')) {
+            <small class="hint">Please enter a valid email address.</small>
+          } @else if (form.controls.email.hasError('maxlength')) {
+            <small class="hint">Email is too long.</small>
+          }
+        }
       </div>
 
       <div class="field">
@@ -23,6 +32,14 @@
           autocomplete="new-password"
           placeholder="At least 8 characters"
         />
+        @if (form.controls.password.touched && form.controls.password.errors) {
+          @if (form.controls.password.hasError('required')) {
+            <small class="hint">Password is required.</small>
+          }
+          @else if (form.controls.password.hasError('minlength')) {
+            <small class="hint">Password must be at least 8 characters long.</small>
+          }
+        }
       </div>
 
       <div class="field">

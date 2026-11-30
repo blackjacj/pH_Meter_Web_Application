@@ -27,7 +27,12 @@ export class RegisterComponent {
 
   form = this.fb.nonNullable.group(
     {
-      username: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(30)]],
+      email: ['', [
+        Validators.required,
+        Validators.email,
+        Validators.pattern(/^[^\s@]+@[^\s@]+\.[^\s@]+$/),
+        Validators.maxLength(254)
+      ]],
       password: ['', [Validators.required, Validators.minLength(8)]],
       confirmPassword: ['', Validators.required]
     },
@@ -41,9 +46,9 @@ export class RegisterComponent {
     this.success = '';
     this.loading = true;
 
-    const { username, password } = this.form.getRawValue();
+    const { email, password } = this.form.getRawValue();
 
-    this.http.post<any>('http://127.0.0.1:5000/register', { username, password }).subscribe({
+    this.http.post<any>('http://127.0.0.1:5000/register', { email, password }).subscribe({
       next: () => {
         this.loading = false;
         this.success = 'Account created! Taking you to login...';
