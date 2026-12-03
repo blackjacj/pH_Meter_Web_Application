@@ -1,1 +1,142 @@
-<p>how-to-use-leobot works!</p>
+<main class="guide">
+  <header class="guide-header">
+    <h1>How to Use LeoBot pH Monitor</h1>
+    <p class="intro">
+      This guide shows you how to run a test, watch the live graphs, and manage your saved experiments.
+    </p>
+  </header>
+
+  <section class="card">
+    <h2>Using the online demo?</h2>
+    <p>
+      On the online demo, no Arduino is needed. The readings are simulated so you can see how
+      everything works. Log in with the demo account you were given, and follow the steps below.
+    </p>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">1</span> Create an account and log in</h2>
+    <ol>
+      <li>Click <strong>Login</strong> in the top bar, then choose <strong>Create an account</strong>.</li>
+      <li>Enter your email and a password with at least 8 characters. Type the password again to confirm it.</li>
+      <li>Click <strong>Create account</strong>. You will be taken to the login page.</li>
+      <li>Log in with your email and password. Your email shows in the top bar when you are logged in.</li>
+    </ol>
+    <p class="tip">
+      Each person only sees their own tests. Click <strong>Logout</strong> in the top bar when you are done.
+    </p>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">2</span> Run a test</h2>
+    <p>
+      Click <strong>LeoBot - pH Monitor</strong> in the top bar to open the main page.
+      You will see 12 graphs and the <strong>Test Settings</strong> panel on the side.
+    </p>
+    <ol>
+      <li>Type a <strong>Test name</strong>. This is required, and it must be different from your other tests.</li>
+      <li>Add a <strong>Test note</strong> if you want one. This is optional.</li>
+      <li>Pick the <strong>Arduino port</strong> from the list. If you plugged in your board after the page loaded, click <strong>Refresh</strong>.</li>
+      <li>
+        Set the <strong>Test length</strong> in hours, minutes, and seconds, then click <strong>Apply</strong>.
+        The default is 30 seconds. The test uses the length from the last time you pressed Apply.
+      </li>
+      <li>
+        Optional: set <strong>Seconds shown on graph</strong> (at least 5) and click <strong>Apply</strong>.
+        This will change how many seconds are displayed on each of the 12 graphs.
+        You can change this at any time, even while a test is running.
+      </li>
+      <li>Click <strong>Start</strong>. The <strong>Time remaining</strong> clock begins counting down, and the graphs start to fill in.</li>
+    </ol>
+    <p class="tip">
+      While a test is running, the name, note, port, and test length boxes are locked.
+      They unlock when the test ends.
+    </p>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">3</span> Read the graphs</h2>
+    <ul>
+      <li>There is one graph for each meter, from <strong>Meter 1</strong> to <strong>Meter 12</strong>.</li>
+      <li>Each graph shows pH on the side and seconds along the bottom. A new reading arrives about once every second.</li>
+      <li>The newest reading is drawn near the middle of the graph, and older readings slide to the left.</li>
+      <li>A graph stays empty if nothing is connected to that meter.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">4</span> Finish a test and save your data</h2>
+    <ul>
+      <li>A test ends by itself when the clock reaches zero. You can also click <strong>Stop</strong> at any time.</li>
+      <li>
+        A box will ask <strong>Test complete. Download a CSV file?</strong> Choose OK to download your data,
+        or Cancel to skip it. <strong>You can always download the CSV later.</strong>
+      </li>
+      <li>After that, the graphs and the name and note boxes clear. Your readings are already saved.</li>
+    </ul>
+    <p>
+      The CSV file has one row for each second. It has a pH column and a voltage column for every meter that
+      recorded data. You can open it in Excel or Google Sheets.
+    </p>
+    <p class="tip">
+      You can switch to another page while a test is running. The test keeps going, and the clock picks up where it
+      left off when you come back. If you close the browser tab, the test keeps saving. You can download the CSV later
+      from <strong>My Experiments</strong>.
+    </p>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">5</span> View your saved experiments</h2>
+    <ol>
+      <li>Click <strong>My Experiments</strong> in the top bar. Your tests show as cards, newest first, with the name, note, and date.</li>
+      <li>
+        You can filter your tests by the day they were created. Click the calendar icon next to <strong>Choose a date</strong>, pick a day,
+        and click <strong>Apply</strong>. Click <strong>Clear Date</strong> to see all of your tests again.
+      </li>
+      <li>Click a card to open that test.</li>
+    </ol>
+    <p>On a test's page you can:</p>
+    <ul>
+      <li>Change the <strong>Test Name</strong> or <strong>Test Note</strong>, then click <strong>Save changes</strong>.</li>
+      <li>Click <strong>Download CSV</strong> to get the data for that test.</li>
+      <li>Click <strong>Delete test</strong> to remove it.</li>
+    </ul>
+    <p class="warning">
+      Deleting a test also deletes all of its readings. This cannot be undone.
+      Download the CSV first if you want to keep the data.
+    </p>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">6</span> Manage your account</h2>
+    <p>Click your email in the top bar to open <strong>My Account</strong>.</p>
+    <ul>
+      <li>
+        <strong>Change password:</strong> enter your current password, then your new password twice
+        (at least 8 characters), and click <strong>Change password</strong>.
+      </li>
+      <li>
+        <strong>Delete account:</strong> click <strong>Delete my account</strong>, type your password to confirm,
+        and click <strong>Yes, delete everything</strong>.
+      </li>
+    </ul>
+    <p class="warning">
+      Deleting your account removes all of your tests and readings for good. Download any CSV files you
+      want to keep first.
+    </p>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">7</span> Forgot your password?</h2>
+    <ol>
+      <li>On the <a routerLink="/login">login page</a>, click <strong>Forgot password?</strong></li>
+      <li>Enter your email and click <strong>Send reset link</strong>.</li>
+      <li>Open the email on the same computer you use for this app, and click the link.</li>
+      <li>Choose a new password (at least 8 characters) and save it. Then log in.</li>
+    </ol>
+    <p class="tip">
+      The link works one time and expires after 30 minutes. If the email does not arrive, check your spam folder,
+      or ask your lab administrator for help.
+    </p>
+  </section>
+</main>
