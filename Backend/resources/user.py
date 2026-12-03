@@ -14,6 +14,7 @@ from schemas import UserSchema, ForgotPasswordSchema, ResetPasswordSchema, Chang
 
 blp = Blueprint("Users", "users", description="Operations on users")
 
+# USED TO CREATE NEW USERS
 @blp.route("/register")
 class UserRegister(MethodView):
     @blp.arguments(UserSchema)
@@ -30,6 +31,7 @@ class UserRegister(MethodView):
 
         return {"message": "User created successfully."}, 201
 
+# USED TO LOGIN USERS, CREATE AN ACCESS TOKEN AND REFRESH TOKEN
 @blp.route("/login")
 class UserLogin(MethodView):
     @blp.arguments(UserSchema)
@@ -46,6 +48,7 @@ class UserLogin(MethodView):
 
         abort(401, message="Invalid credentials.")
 
+# USED TO REFRESH A TOKEN IF THE USER HAS BEEN LOGGED IN FOR OVER 5 DAYS
 @blp.route("/refresh")
 class TokenRefresh(MethodView):
     @jwt_required(refresh=True)
@@ -54,6 +57,7 @@ class TokenRefresh(MethodView):
         new_token = create_access_token(identity=current_user, fresh=False)
         return {"access_token": new_token}
 
+# LOGS THE USER OUT, SENDS THEIR TOKEN TO THE BLOCKLIST
 @blp.route("/logout")
 class UserLogout(MethodView):
     @jwt_required()
@@ -62,23 +66,10 @@ class UserLogout(MethodView):
         BLOCKLIST.add(jti)
         return {"message": "Successfully logged out."}
 
-@blp.route("/user/<int:user_id>")
-class User(MethodView):
-    @blp.response(200, UserSchema)
-    def get(self, user_id):
-        user = UserModel.query.get_or_404(user_id)
-        return user
-
-    def delete(self, user_id):
-        user = UserModel.query.get_or_404(user_id)
-        db.session.delete(user)
-        db.session.commit()
-        return {"message": "User deleted."}, 200
-
-RESET_MINUTES = 30
+# CHANGE THIS TO CHANGE HOW LONG THE EMAIL SENT TOKEN IS VALID 
+RESET_MINUTES = 10
 
 def now_utc():
-    # SQLite stores plain times, so keep them without a timezone
     return datetime.now(timezone.utc).replace(tzinfo=None)
 
 def hash_token(token):
@@ -92,6 +83,7 @@ def send_in_background(to, subject, body):
             print("Could not send reset email:", e)
     threading.Thread(target=job, daemon=True).start()
 
+# SENDS THE USER AN EMAIL TO RESET THEIR PASSWORD IF FORGOTTEN
 @blp.route("/forgot-password")
 class ForgotPassword(MethodView):
     @blp.arguments(ForgotPasswordSchema)
@@ -117,9 +109,9 @@ class ForgotPassword(MethodView):
                 "If you did not ask for this, you can ignore this email."
             )
 
-        # the same answer whether or not the email has an account
         return {"message": "If that email has an account, we sent a reset link."}
 
+# WHERE THE FORGOT PASSWORD EMAIL LINK TAKES YOU, WILL NOT WORK IF TOKEN IS INVALID OR NOT PRESENT IN URL
 @blp.route("/reset-password")
 class ResetPassword(MethodView):
     @blp.arguments(ResetPasswordSchema)
@@ -138,10 +130,11 @@ class ResetPassword(MethodView):
 
         user = db.session.get(UserModel, reset.user_id)
         user.password = pbkdf2_sha256.hash(data["password"])
-        db.session.delete(reset)      # one use only
+        db.session.delete(reset)
         db.session.commit()
         return {"message": "Password updated. You can log in now."}
 
+# CHANGE PASSWORD VIA THE WEB APPLICAITON
 @blp.route("/account/password")
 class ChangePassword(MethodView):
     @jwt_required()
@@ -158,6 +151,7 @@ class ChangePassword(MethodView):
         db.session.commit()
         return {"message": "Password updated."}
 
+# ALLOWS USERS TO DELETE THEIR OWN ACCOUNTS
 @blp.route("/account")
 class Account(MethodView):
     @jwt_required()

@@ -26,6 +26,7 @@ wheels/
 *.egg
 *.manifest
 *.spec
+manage_users.py
 
 # Flask / Instance folder
 **/instance/

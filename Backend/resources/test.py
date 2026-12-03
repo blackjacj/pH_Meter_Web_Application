@@ -17,7 +17,7 @@ def get_own_test(test_id):
         abort(404, message="Test not found.")
     return test
 
-
+# ROUTES TO RETURN A TEST, EDIT A TEST'S NAME OR NOTE, OR DELETE A TEST
 @blp.route("/test/<int:test_id>")
 class Test(MethodView):
     @blp.response(200, TestSchema)

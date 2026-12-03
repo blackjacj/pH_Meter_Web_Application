@@ -16,25 +16,49 @@ export class ReadingsService {
   private http = inject(HttpClient);
   private timer: any;
   private lastTime = -1;
+  private startedAt: number = 0;
+  public isRunning: boolean = false;
 
   newReadings$ = new Subject<Reading[]>();
+  testFinished$ = new Subject<void>();
 
-  start(testId: number) {
+  start(testId: number, testLength: number) {
     this.stop();
     this.lastTime = -1;
+    this.startedAt = Date.now();
+    this.isRunning = true;
 
     this.timer = setInterval(() => {
-      const after = this.lastTime - 1;
-      this.http.get<Reading[]>(`http://127.0.0.1:5000/test/${testId}/readings?after=${after}`)
-      .subscribe((batch) => {
-        if (batch.length === 0) return;
-        this.lastTime = Math.max(this.lastTime, ...batch.map((r) => r.time));
-        this.newReadings$.next(batch);
-      });
+      const elapsed = (Date.now() - this.startedAt) / 1000;
+
+      if (elapsed >= testLength + 2) {
+        this.stop();
+        this.fetchNew(testId, () => this.testFinished$.next());
+        return;
+      }
+
+      this.fetchNew(testId);
     }, 1000);
+  }
+
+  private fetchNew(testId: number, done?: () => void) {
+    const after = this.lastTime - 1;
+    this.http
+      .get<Reading[]>(`http://127.0.0.1:5000/test/${testId}/readings?after=${after}`)
+      .subscribe({
+        next: (batch) => {
+          if (batch.length > 0) {
+            this.lastTime = Math.max(this.lastTime, ...batch.map((r) => r.time));
+            this.newReadings$.next(batch);
+          }
+          done?.();
+        },
+        error: () => done?.()
+      });
   }
 
   stop() {
     clearInterval(this.timer);
+    this.isRunning = false;
   }
 }

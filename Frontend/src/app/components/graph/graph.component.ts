@@ -61,7 +61,7 @@ export class GraphComponent implements OnInit, OnDestroy {
   private addReadings(batch: Reading[]) {
     let changed = false;
     for (const r of batch) {
-      if (r.meter !== this.meter) continue;     // not mine
+      if (r.meter !== this.meter) continue;
       this.phByTime.set(r.time, r.ph_value);
       this.latest = Math.max(this.latest, r.time);
       changed = true;

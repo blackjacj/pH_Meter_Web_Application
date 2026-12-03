@@ -1,25 +1,49 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { GraphSettingsService } from '../../services/graph-settings.service';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { ReadingsService } from '../../services/readings.service';
+import { Subscription } from 'rxjs';
+import { DecimalPipe } from '@angular/common';
 
 @Component({
   selector: 'app-side-panel',
   standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, DecimalPipe],
   templateUrl: './side-panel.component.html',
   styleUrl: './side-panel.component.css'
 })
-export class SidePanelComponent implements OnInit{
-  constructor(public settings: GraphSettingsService) { }
+export class SidePanelComponent implements OnInit, OnDestroy{
+  constructor() { }
   private http = inject(HttpClient);
   private readingsService = inject(ReadingsService);
+  public settings = inject(GraphSettingsService);
   private api = 'http://127.0.0.1:5000';
+  private subs = new Subscription();
+
+  totalSeconds: number = 0;
+  error: string = '';
+
+  hours = Math.floor(this.settings.testSeconds / 3600);
+  minutes = Math.floor((this.settings.testSeconds % 3600) / 60);
+  seconds = this.settings.testSeconds % 60;
+  private clock: any;
   ports: { device: string; description: string }[] = [];
 
   ngOnInit() {
     this.loadPorts();
+
+    this.subs.add(
+      this.readingsService.testFinished$.subscribe(() => this.pressStop())
+    );
+
+    if (this.settings.startButtonPressed) {
+      if (this.readingsService.isRunning) {
+        this.runClock();                       // test still going: restart the clock
+      } else {
+        setTimeout(() => this.pressStop(), 0); // test ended while away: finish up
+      }
+    }
   }
 
   loadPorts() {
@@ -35,34 +59,40 @@ export class SidePanelComponent implements OnInit{
     });
   }
 
-  graph_seconds: number = 20;
-  hours: number = 0;
-  minutes: number = 0;
-  seconds: number = 30;
-  totalSeconds: number = 0;
-  testName: string = '';
-  testNote: string = '';
-  error: string = '';
-
-  setPoint(n: number) {
-    if (n > 0) {
+  setMaxPoints(n: number) {
+    if (n >= 5) {
       this.settings.maxPoints = n;
     }
   }
 
   setSeconds(hours: number, minutes: number, seconds: number) {
     this.totalSeconds = Math.floor((hours || 0) * 3600 + (minutes || 0) * 60 + (seconds || 0));
+    console.log('boxes:', hours, minutes, seconds, 'total:', this.totalSeconds);
     if (this.totalSeconds > 0) {
       this.settings.testSeconds = this.totalSeconds;
-    };
-    console.log(this.settings.testSeconds);
+    }
   }
 
-  start_pressed = false;
+  remaining = 0;
+  get clockHours() { return Math.floor(this.remaining / 3600); }
+  get clockMinutes() { return Math.floor((this.remaining % 3600) / 60); }
+  get clockSeconds() { return this.remaining % 60; }
+
+  runClock() {
+    clearInterval(this.clock);
+    const tick = () => {
+      const passed = Math.floor((Date.now() - this.settings.testStartedAt) / 1000);
+      this.remaining = Math.max(0, this.settings.testLength - passed);
+      if (this.remaining === 0) clearInterval(this.clock);
+    };
+    tick();
+    this.clock = setInterval(tick, 1000);
+  }
+
   pressStart() {
     if (this.settings.startButtonPressed) return;
 
-    if (!this.testName.trim()) {
+    if (!this.settings.testName.trim()) {
       this.error = 'Please enter a test name.';
       return;
     }
@@ -73,24 +103,27 @@ export class SidePanelComponent implements OnInit{
 
     this.error = '';
     this.http.post<any>(`${this.api}/test`, {
-      name: this.testName.trim(),
-      note: this.testNote
+      name: this.settings.testName.trim(),
+      note: this.settings.testNote
     }).subscribe({
-      next: (res) => this.startReading(res.id),
+      next: (res) => this.startReading(res.id, this.settings.testSeconds),
       error: (err) => this.error = err.error?.message || 'Could not create the test.'
     });
   }
 
-  private startReading(id: number) {
+  private startReading(id: number, testLength: number) {
   this.http.post(`${this.api}/test/${id}/start`, {
     port: this.settings.port,
-    seconds: this.settings.testSeconds
+    seconds: testLength
   }).subscribe({
     next: () => {
       this.settings.testId = id;
       this.settings.startButtonPressed = true;
       this.settings.stopButtonPressed = false;
-      this.readingsService.start(id);
+      this.readingsService.start(id, testLength);
+      this.settings.testLength = testLength;
+      this.settings.testStartedAt = Date.now();
+      this.runClock();
     },
     error: (err) => this.error = err.error?.message || 'Could not start the test.'
   });
@@ -100,10 +133,13 @@ export class SidePanelComponent implements OnInit{
   pressStop() {
   if (!this.settings.startButtonPressed) return;
 
+
   const id = this.settings.testId;
   this.settings.startButtonPressed = false;
   this.settings.stopButtonPressed = true;
   this.readingsService.stop();
+  clearInterval(this.clock);
+  this.remaining = 0;
 
   if (id === null) {
     this.finish();
@@ -129,7 +165,7 @@ export class SidePanelComponent implements OnInit{
       next: (blob) => {
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
-        a.download = `${this.testName || 'test'}.csv`;
+        a.download = `${this.settings.testName || 'test'}.csv`;
         a.click();
         URL.revokeObjectURL(a.href);
         done();
@@ -144,7 +180,12 @@ export class SidePanelComponent implements OnInit{
   private finish() {
     this.settings.resetSignal.next();
     this.settings.testId = null;
-    this.testName = '';
-    this.testNote = '';
+    this.settings.testName = '';
+    this.settings.testNote = '';
+  }
+
+  ngOnDestroy(): void {
+    this.subs.unsubscribe();
+    clearInterval(this.clock);
   }
 }

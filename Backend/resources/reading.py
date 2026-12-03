@@ -31,7 +31,7 @@ def read_loop(app, test_id, port, seconds, stop_event):
                 lines = [ser.readline().decode(errors="ignore").strip()]
 
             elapsed = int(time.time() - start)
-            if elapsed >= seconds:
+            if elapsed >= seconds + 1:
                 break
 
             for line in lines:

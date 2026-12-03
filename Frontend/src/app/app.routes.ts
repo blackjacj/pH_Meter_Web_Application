@@ -9,10 +9,17 @@ export const routes: Routes = [
         },
     },
     {
-        path: 'info',
+        path: 'how-to-use-leobot',
         pathMatch: 'full',
         loadComponent: () => {
-            return import('./info/info.component').then((m) => m.InfoComponent)
+            return import('./how-to-use-leobot/how-to-use-leobot.component').then((m) => m.HowToUseLeobotComponent)
+        },
+    },
+    {
+        path: 'arduino-instructions',
+        pathMatch: 'full',
+        loadComponent: () => {
+            return import('./arduino-instructions/arduino-instructions.component').then((m) => m.ArduinoInstructionsComponent)
         },
     },
     {

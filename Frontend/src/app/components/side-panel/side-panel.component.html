@@ -1,16 +1,28 @@
 <h1>Test Settings</h1>
 
+<div class="clock">
+  <span class="clock-label">Time remaining</span>
+  <div class="clock-time">
+    <span>{{ clockHours | number:'2.0-0' }}</span><span class="sep">:</span>
+    <span>{{ clockMinutes | number:'2.0-0' }}</span><span class="sep">:</span>
+    <span>{{ clockSeconds | number:'2.0-0' }}</span>
+  </div>
+</div>
+
+
 <section class="textfields">
    <div class="field">
     <label for="test_name">Test name</label>
-    <input id="test_name" type="text" [(ngModel)]="testName" placeholder="Test name"
+    <input id="test_name" type="text" [(ngModel)]="settings.testName" placeholder="Test name"
     [disabled]="settings.testId !== null">
   </div>
+
   <div class="field">
     <label for="test_note">Test note</label>
-    <input id="test_note" type="text" [(ngModel)]="testNote" placeholder="Optional"
+    <input id="test_note" type="text" [(ngModel)]="settings.testNote" placeholder="Optional"
     [disabled]="settings.testId !== null">
   </div>
+
   <div class="field">
     <label for="port">Arduino port</label>
     <select id="port" [(ngModel)]="settings.port" [disabled]="settings.startButtonPressed">
@@ -22,26 +34,40 @@
     </select>
     <button (click)="loadPorts()" [disabled]="settings.startButtonPressed">Refresh</button>
   </div>
+
+  <div class="field">
+    <label for="graph_seconds">Seconds shown on graph</label>
+    <input id="graph_seconds" type="number" min="5" [(ngModel)]="settings.maxPoints">
+    <button (click)="setMaxPoints(settings.maxPoints)">Apply</button>
+  </div>
+
   <div class="field time-field">
     <span class="field-title">Test length</span>
 
     <div class="time-inputs">
       <div class="time-box">
         <label for="test_length_hours">Hours</label>
-        <input id="test_length_hours" type="number" min="0" [(ngModel)]="hours">
+        <input id="test_length_hours" type="number" min="0" [(ngModel)]="hours" 
+        [disabled]="settings.startButtonPressed">
       </div>
+
       <div class="time-box">
         <label for="test_length_minutes">Minutes</label>
-        <input id="test_length_minutes" type="number" min="0" [(ngModel)]="minutes">
+        <input id="test_length_minutes" type="number" min="0" [(ngModel)]="minutes"
+        [disabled]="settings.startButtonPressed">
       </div>
+
       <div class="time-box">
         <label for="test_length_seconds">Seconds</label>
-        <input id="test_length_seconds" type="number" min="0" [(ngModel)]="seconds">
+        <input id="test_length_seconds" type="number" min="0" [(ngModel)]="seconds"
+        [disabled]="settings.startButtonPressed">
       </div>
     </div>
 
-    <button (click)="setSeconds(hours, minutes, seconds)">Apply</button>
+    <button (click)="setSeconds(hours, minutes, seconds)"
+    [disabled]="settings.startButtonPressed">Apply</button>
   </div>
+
 </section>
 
 @if (error) {
@@ -50,7 +76,7 @@
 
 <section class="buttons">
   <div class="start">
-    <button (click)="pressStart()">Start</button>
+    <button (click)="pressStart()" [disabled]="settings.startButtonPressed">Start</button>
   </div>
   <div class="stop">
     <button (click)="pressStop()">Stop</button>

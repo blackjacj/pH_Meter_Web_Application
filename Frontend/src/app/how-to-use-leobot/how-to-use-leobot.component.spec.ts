@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { InfoComponent } from './info.component';
+import { HowToUseLeobotComponent } from './how-to-use-leobot.component';
 
-describe('InfoComponent', () => {
-  let component: InfoComponent;
-  let fixture: ComponentFixture<InfoComponent>;
+describe('HowToUseLeobotComponent', () => {
+  let component: HowToUseLeobotComponent;
+  let fixture: ComponentFixture<HowToUseLeobotComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [InfoComponent]
+      imports: [HowToUseLeobotComponent]
     })
     .compileComponents();
     
-    fixture = TestBed.createComponent(InfoComponent);
+    fixture = TestBed.createComponent(HowToUseLeobotComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
