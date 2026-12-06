@@ -59,15 +59,8 @@ export class SidePanelComponent implements OnInit, OnDestroy{
     });
   }
 
-  setMaxPoints(n: number) {
-    if (n >= 5) {
-      this.settings.maxPoints = n;
-    }
-  }
-
   setSeconds(hours: number, minutes: number, seconds: number) {
     this.totalSeconds = Math.floor((hours || 0) * 3600 + (minutes || 0) * 60 + (seconds || 0));
-    console.log('boxes:', hours, minutes, seconds, 'total:', this.totalSeconds);
     if (this.totalSeconds > 0) {
       this.settings.testSeconds = this.totalSeconds;
     }

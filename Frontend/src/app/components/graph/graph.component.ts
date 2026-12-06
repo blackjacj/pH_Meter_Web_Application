@@ -71,8 +71,7 @@ export class GraphComponent implements OnInit, OnDestroy {
 
   private redraw() {
     const size = this.settings.maxPoints;
-    const half = Math.floor(size / 2);
-    const start = Math.max(0, this.latest - half);
+    const start = Math.max(0, this.latest - (size - 2));
 
     const labels: number[] = [];
     const data: (number | null)[] = [];

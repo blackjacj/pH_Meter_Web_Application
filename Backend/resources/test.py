@@ -101,6 +101,8 @@ class TestExport(MethodView):
 
         # BUILDS THE HEADER FOR THE CSV
         # TIME FIRST, THEN LOOPS THROUGH EACH ACTIVE METER, GIVING EACH TWO COLUMNS
+        dateHeader = [test.date.strftime('%Y-%m-%d %H:%M:%S'), test.name]
+        writer.writerow(dateHeader)
         header = ["time"]
         for m in active:
             header += [f"meter{m}_ph", f"meter{m}_voltage"]
