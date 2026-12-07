@@ -5,6 +5,7 @@ from flask_smorest import Blueprint, abort
 from passlib.hash import pbkdf2_sha256
 from flask_jwt_extended import create_access_token, create_refresh_token, get_jwt_identity, jwt_required, get_jwt
 
+from limiter import limiter, user_or_ip
 from db import db
 from resources.reading import running
 from blocklist import BLOCKLIST
@@ -17,6 +18,7 @@ blp = Blueprint("Users", "users", description="Operations on users")
 # USED TO CREATE NEW USERS
 @blp.route("/register")
 class UserRegister(MethodView):
+    decorators = [limiter.limit("10 per hour", key_func=user_or_ip)]
     @blp.arguments(UserSchema)
     def post(self, user_data):
         if UserModel.query.filter(UserModel.email == user_data["email"]).first():
@@ -34,6 +36,7 @@ class UserRegister(MethodView):
 # USED TO LOGIN USERS, CREATE AN ACCESS TOKEN AND REFRESH TOKEN
 @blp.route("/login")
 class UserLogin(MethodView):
+    decorators = [limiter.limit("20 per minute", key_func=user_or_ip)]
     @blp.arguments(UserSchema)
     def post(self, user_data):
         user = UserModel.query.filter(
@@ -48,18 +51,10 @@ class UserLogin(MethodView):
 
         abort(401, message="Invalid credentials.")
 
-# USED TO REFRESH A TOKEN IF THE USER HAS BEEN LOGGED IN FOR OVER 5 DAYS
-@blp.route("/refresh")
-class TokenRefresh(MethodView):
-    @jwt_required(refresh=True)
-    def post(self):
-        current_user = get_jwt_identity()
-        new_token = create_access_token(identity=current_user, fresh=False)
-        return {"access_token": new_token}
-
 # LOGS THE USER OUT, SENDS THEIR TOKEN TO THE BLOCKLIST
 @blp.route("/logout")
 class UserLogout(MethodView):
+    decorators = [limiter.limit("30 per hour", key_func=user_or_ip)]
     @jwt_required()
     def post(self):
         jti = get_jwt()["jti"]
@@ -86,6 +81,7 @@ def send_in_background(to, subject, body):
 # SENDS THE USER AN EMAIL TO RESET THEIR PASSWORD IF FORGOTTEN
 @blp.route("/forgot-password")
 class ForgotPassword(MethodView):
+    decorators = [limiter.limit("5 per hour", key_func=user_or_ip)]
     @blp.arguments(ForgotPasswordSchema)
     def post(self, data):
         user = UserModel.query.filter_by(email=data["email"]).first()
@@ -114,6 +110,7 @@ class ForgotPassword(MethodView):
 # WHERE THE FORGOT PASSWORD EMAIL LINK TAKES YOU, WILL NOT WORK IF TOKEN IS INVALID OR NOT PRESENT IN URL
 @blp.route("/reset-password")
 class ResetPassword(MethodView):
+    decorators = [limiter.limit("10 per hour", key_func=user_or_ip)]
     @blp.arguments(ResetPasswordSchema)
     def post(self, data):
         reset = PasswordResetModel.query.filter_by(
@@ -137,6 +134,7 @@ class ResetPassword(MethodView):
 # CHANGE PASSWORD VIA THE WEB APPLICAITON
 @blp.route("/account/password")
 class ChangePassword(MethodView):
+    decorators = [limiter.limit("10 per hour", key_func=user_or_ip)]
     @jwt_required()
     @blp.arguments(ChangePasswordSchema)
     def put(self, data):

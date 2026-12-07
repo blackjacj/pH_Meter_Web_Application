@@ -1,6 +1,7 @@
 img {
-    width: 2rem;
+    width: auto;
     padding-right: .25rem;
+    height: 36px;
 }
 
 .example-spacer {

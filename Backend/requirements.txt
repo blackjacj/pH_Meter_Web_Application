@@ -1,6 +1,7 @@
 flask
 flask-smorest
 flask-cors
+Flask-Limiter
 python-dotenv
 sqlalchemy
 flask-sqlalchemy
