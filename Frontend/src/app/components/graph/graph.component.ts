@@ -54,7 +54,7 @@ export class GraphComponent implements OnInit, OnDestroy {
       this.readingsService.newReadings$.subscribe((batch) => this.addReadings(batch))
     );
     this.subs.add(
-      this.settings.resetSignal.subscribe(() => this.reset())
+      this.settings.reset$.subscribe(() => this.reset())
     );
   }
 

@@ -2,6 +2,7 @@ import { Component, inject } from '@angular/core';
 import {AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators} from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
+import { environment } from '../../environments/environment';
 
 function passwordsMatch(group: AbstractControl): ValidationErrors | null {
   const password = group.get('password')?.value;
@@ -48,7 +49,7 @@ export class RegisterComponent {
 
     const { email, password } = this.form.getRawValue();
 
-    this.http.post<any>('http://127.0.0.1:5000/register', { email, password }).subscribe({
+    this.http.post<any>(`${environment.apiUrl}/register`, { email, password }).subscribe({
       next: () => {
         this.loading = false;
         this.success = 'Account created! Taking you to login...';

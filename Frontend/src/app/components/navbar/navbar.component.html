@@ -19,9 +19,10 @@
         <button mat-button (click)="logout()">Logout</button>
     } @else {
         <button mat-button routerLink="/login">Login</button>
+        <button mat-button [matMenuTriggerFor]="menu">Help</button>
         <mat-menu #menu="matMenu">
-            <button mat-menu-item>How to use LeoBot</button>
-            <button mat-menu-item>Arduino setup instructions</button>
+            <button mat-menu-item routerLink="/how-to-use-leobot">How to use LeoBot</button>
+            <button mat-menu-item routerLink="/arduino-instructions">Arduino setup instructions</button>
         </mat-menu>
     }
 </mat-toolbar>

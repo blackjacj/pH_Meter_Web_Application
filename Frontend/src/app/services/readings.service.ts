@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Subject } from 'rxjs';
+import { environment } from '../../environments/environment';
 
 export interface Reading {
   meter: number;
@@ -44,7 +45,7 @@ export class ReadingsService {
   private fetchNew(testId: number, done?: () => void) {
     const after = this.lastTime - 1;
     this.http
-      .get<Reading[]>(`http://127.0.0.1:5000/test/${testId}/readings?after=${after}`)
+      .get<Reading[]>(`${environment.apiUrl}/test/${testId}/readings?after=${after}`)
       .subscribe({
         next: (batch) => {
           if (batch.length > 0) {

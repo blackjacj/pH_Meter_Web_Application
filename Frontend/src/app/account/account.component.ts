@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService } from '../services/auth.service';
+import { environment } from '../../environments/environment';
 
 function passwordsMatch(group: AbstractControl): ValidationErrors | null {
   const a = group.get('newPassword')?.value;
@@ -23,7 +24,6 @@ export class AccountComponent {
   private http = inject(HttpClient);
   private router = inject(Router);
   private authS = inject(AuthService);
-  private api = 'http://127.0.0.1:5000';
 
   passwordForm = this.fb.nonNullable.group(
     {
@@ -54,7 +54,7 @@ export class AccountComponent {
 
     const { currentPassword, newPassword } = this.passwordForm.getRawValue();
 
-    this.http.put<any>(`${this.api}/account/password`, {
+    this.http.put<any>(`${environment.apiUrl}/account/password`, {
       current_password: currentPassword,
       new_password: newPassword
     }).subscribe({
@@ -81,7 +81,7 @@ export class AccountComponent {
     this.deleteError = '';
     this.deleteLoading = true;
 
-    this.http.delete(`${this.api}/account`, {
+    this.http.delete(`${environment.apiUrl}/account`, {
       body: { password: this.deleteForm.getRawValue().password }
     }).subscribe({
       next: () => {

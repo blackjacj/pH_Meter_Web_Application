@@ -3,6 +3,7 @@ import { AuthService } from '../services/auth.service';
 import { Component, inject } from '@angular/core';
 import { ReactiveFormsModule, Validators, FormGroup, FormControl } from '@angular/forms';
 import { RouterLink, Router } from '@angular/router';
+import { environment } from '../../environments/environment';
 
 @Component({
   selector: 'app-login',
@@ -30,7 +31,7 @@ export class LoginComponent {
     this.error = '';
     this.loading = true;
 
-    this.http.post<any>('http://127.0.0.1:5000/login', this.loginForm.value).subscribe({
+    this.http.post<any>(`${environment.apiUrl}/login`, this.loginForm.value).subscribe({
       next: (res) => {
         localStorage.setItem('token', res.access_token);
         localStorage.setItem('email', res.email);

@@ -5,6 +5,7 @@ import { HttpClient } from '@angular/common/http';
 import { ReadingsService } from '../../services/readings.service';
 import { Subscription } from 'rxjs';
 import { DecimalPipe } from '@angular/common';
+import { environment } from '../../../environments/environment'
 
 @Component({
   selector: 'app-side-panel',
@@ -18,7 +19,6 @@ export class SidePanelComponent implements OnInit, OnDestroy{
   private http = inject(HttpClient);
   private readingsService = inject(ReadingsService);
   public settings = inject(GraphSettingsService);
-  private api = 'http://127.0.0.1:5000';
   private subs = new Subscription();
 
   totalSeconds: number = 0;
@@ -47,7 +47,7 @@ export class SidePanelComponent implements OnInit, OnDestroy{
   }
 
   loadPorts() {
-    this.http.get<any[]>(`${this.api}/ports`).subscribe({
+    this.http.get<any[]>(`${environment.apiUrl}/ports`).subscribe({
       next: (list) => {
         this.ports = list;
         // pick the first one if nothing is chosen yet
@@ -95,7 +95,7 @@ export class SidePanelComponent implements OnInit, OnDestroy{
     }
 
     this.error = '';
-    this.http.post<any>(`${this.api}/test`, {
+    this.http.post<any>(`${environment.apiUrl}/test`, {
       name: this.settings.testName.trim(),
       note: this.settings.testNote
     }).subscribe({
@@ -105,17 +105,13 @@ export class SidePanelComponent implements OnInit, OnDestroy{
   }
 
   private startReading(id: number, testLength: number) {
-  this.http.post(`${this.api}/test/${id}/start`, {
+  this.http.post(`${environment.apiUrl}/test/${id}/start`, {
     port: this.settings.port,
     seconds: testLength
   }).subscribe({
     next: () => {
-      this.settings.testId = id;
-      this.settings.startButtonPressed = true;
-      this.settings.stopButtonPressed = false;
+      this.settings.beginTest(id, testLength)
       this.readingsService.start(id, testLength);
-      this.settings.testLength = testLength;
-      this.settings.testStartedAt = Date.now();
       this.runClock();
     },
     error: (err) => this.error = err.error?.message || 'Could not start the test.'
@@ -128,8 +124,7 @@ export class SidePanelComponent implements OnInit, OnDestroy{
 
 
   const id = this.settings.testId;
-  this.settings.startButtonPressed = false;
-  this.settings.stopButtonPressed = true;
+  this.settings.markStopped();
   this.readingsService.stop();
   clearInterval(this.clock);
   this.remaining = 0;
@@ -147,14 +142,14 @@ export class SidePanelComponent implements OnInit, OnDestroy{
     }
   };
 
-  this.http.post(`${this.api}/test/${id}/stop`, {}).subscribe({
+  this.http.post(`${environment.apiUrl}/test/${id}/stop`, {}).subscribe({
     next: askAboutCsv,
     error: askAboutCsv
   });
 }
 
   private downloadCsv(id: number, done: () => void) {
-    this.http.get(`${this.api}/test/${id}/export`, { responseType: 'blob' }).subscribe({
+    this.http.get(`${environment.apiUrl}/test/${id}/export`, { responseType: 'blob' }).subscribe({
       next: (blob) => {
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
@@ -171,8 +166,8 @@ export class SidePanelComponent implements OnInit, OnDestroy{
   }
 
   private finish() {
-    this.settings.resetSignal.next();
-    this.settings.testId = null;
+    this.settings.requestReset();
+    this.settings.clearTest();
     this.settings.testName = '';
     this.settings.testNote = '';
   }

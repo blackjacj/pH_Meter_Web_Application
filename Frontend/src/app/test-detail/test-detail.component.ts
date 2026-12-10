@@ -2,6 +2,7 @@ import { Component, OnInit, inject } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { FormGroup, FormControl, Validators, ReactiveFormsModule } from '@angular/forms';
+import { environment } from '../../environments/environment';
 
 
 @Component({
@@ -17,7 +18,7 @@ export class TestDetailComponent implements OnInit{
   private router = inject(Router);
 
   id = Number(this.route.snapshot.paramMap.get('id'));
-  url = `http://127.0.0.1:5000/test/${this.id}`;
+  url = `${environment.apiUrl}/test/${this.id}`;
 
   form = new FormGroup({
     name: new FormControl('', [Validators.required, Validators.maxLength(80)]),

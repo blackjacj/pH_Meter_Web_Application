@@ -7,6 +7,7 @@ import { MatDatepickerModule } from '@angular/material/datepicker'
 import { HttpClient } from '@angular/common/http';
 import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { environment } from '../../environments/environment';
 
 interface Test {
   id: number;
@@ -33,7 +34,7 @@ export class TestsComponent {
   error = '';
 
   ngOnInit() {
-    this.http.get<Test[]>('http://127.0.0.1:5000/test').subscribe({
+    this.http.get<Test[]>(`${environment.apiUrl}/test`).subscribe({
       next: (res) => {
         this.tests = res;
         this.filteredTests = res;

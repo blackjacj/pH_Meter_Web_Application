@@ -8,6 +8,7 @@ import { inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { AuthService } from '../../services/auth.service';
+import { environment } from '../../../environments/environment'
 
 @Component({
   selector: 'app-navbar',
@@ -31,7 +32,7 @@ export class NavbarComponent implements OnInit{
   private http = inject(HttpClient);
 
 logout() {
-  this.http.post('http://127.0.0.1:5000/logout', {}).subscribe({
+  this.http.post(`${environment.apiUrl}/logout`, {}).subscribe({
     complete: () => this.finishLogout(),
     error: () => this.finishLogout()
   });

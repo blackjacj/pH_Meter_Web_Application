@@ -2,6 +2,7 @@ import { Component, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { environment } from '../../environments/environment';
 
 function passwordsMatch(group: AbstractControl): ValidationErrors | null {
   const password = group.get('password')?.value;
@@ -43,7 +44,7 @@ export class ResetPasswordComponent {
 
     const { password } = this.form.getRawValue();
 
-    this.http.post<any>('http://127.0.0.1:5000/reset-password', {
+    this.http.post<any>(`${environment.apiUrl}/reset-password`, {
       token: this.token,
       password
     }).subscribe({
