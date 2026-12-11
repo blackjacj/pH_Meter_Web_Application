@@ -71,6 +71,12 @@ button {
   transition: background 0.2s;
 }
 
+.hint {
+  margin-top: 0.35rem;
+  font-size: 0.8rem;
+  color: #8a2c2c;
+}
+
 button:hover:not(:disabled) {
   background: #2e86a0;
 }

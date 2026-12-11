@@ -12,6 +12,9 @@
           autocomplete="username"
           placeholder="Enter your email"
         />
+        @if (loginForm.get('email')?.touched && loginForm.get('email')?.hasError('required')) {
+          <small class="hint">Email is required.</small>
+        }
       </div>
 
       <div class="field">
@@ -23,6 +26,9 @@
           autocomplete="current-password"
           placeholder="Enter your password"
         />
+        @if (loginForm.get('password')?.touched && loginForm.get('password')?.hasError('required')) {
+          <small class="hint">Password is required.</small>
+        }
       </div>
 
       @if (error) {

@@ -85,6 +85,10 @@ export class SidePanelComponent implements OnInit, OnDestroy{
   pressStart() {
     if (this.settings.startButtonPressed) return;
 
+    if (!localStorage.getItem('email')) {
+      this.error = 'Please log in to run a test.'
+      return;
+    }
     if (!this.settings.testName.trim()) {
       this.error = 'Please enter a test name.';
       return;
@@ -93,6 +97,7 @@ export class SidePanelComponent implements OnInit, OnDestroy{
       this.error = 'Please enter the Arduino port.';
       return;
     }
+
 
     this.error = '';
     this.http.post<any>(`${environment.apiUrl}/test`, {
