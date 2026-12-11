@@ -2,8 +2,8 @@
   <header class="guide-header">
     <h1>Arduino Setup Instructions</h1>
     <p class="intro">
-      This guide shows how to connect your pH meters to an Arduino Leonardo, load the program,
-      calibrate the meters, and connect everything to LeoBot. The hardware setup only needs to be done once.
+      This guide shows how to connect up to 12 pH meters to an Arduino Leonardo, set up the Arduino IDE with code,
+      calibrate the meters, and connect everything to pH Monitor. The hardware setup only needs to be done once.
     </p>
   </header>
 
@@ -11,26 +11,32 @@
     <h2>What you need</h2>
     <ul>
       <li>Arduino Leonardo and a USB cable that carries data (some cables only charge)</li>
-      <li><a href="Arduino Leonardo and a USB cable that carries data">DFRobot Gravity analog pH kit for each meter </a> (probe, pH board, and 3-pin cable)</li>
+      <li>DFRobot Gravity analog pH kit for each meter, up to 12 (probe, pH board, and 3-pin cable)</li>
       <li>One DFRobot Gravity analog signal isolator for each meter</li>
+      <li>16-channel analog multiplexer board (CD74HC4067)</li>
       <li>External 5 V power supply</li>
       <li>Breadboard and jumper wires</li>
-      <li>pH 7.00 and pH 4.00 buffer solutions (and pH 9.18 for basic samples). These are not included in the pH kit.</li>
       <li>A computer with the Arduino IDE (free at arduino.cc/en/software)</li>
     </ul>
   </section>
 
   <section class="card">
     <h2>How it connects</h2>
-<pre class="flow">pH probe → pH board → isolator → Arduino (A0 or A1) → USB → computer → LeoBot
+<pre class="flow">pH probe → pH board → isolator → multiplexer → Arduino (A0) → USB → computer → pH Monitor Application
                          ↑
              external 5 V power supply</pre>
     <p>
       Probes that sit in the same liquid can disturb each other. The isolator keeps each probe's power and
       signal separate, so the readings stay steady. It also supplies the power for its pH board.
     </p>
+    <p>
+      The multiplexer lets the Arduino read many meters through one analog pin (A0). It connects one meter at
+      a time to A0, and the Arduino switches between the meters many times a second using four select pins.
+      The multiplexer goes after the isolators, so each probe still needs its own isolator.
+    </p>
     <p class="tip">
-      Use one pH board and one isolator for each meter. Meter 1 connects to pin A0 and meter 2 connects to pin A1.
+      Use one pH board and one isolator for each meter. Meter 1 connects to multiplexer channel 0,
+      meter 2 to channel 1, and so on up to meter 12 on channel 11.
     </p>
   </section>
 
@@ -42,12 +48,13 @@
         The pH boards and isolators are made for 5 V. If your supply has a voltage setting, set it to
         5.0 V. A multimeter is a good way to check it. A steady 5.0 V gives the best accuracy.
       </li>
+      <li>Make sure your supply can power every isolator you connect. Check its current rating.</li>
       <li>Connect the ground (−) wires first, and double check every + and − before you turn anything on.</li>
-      <li>Wire and test one meter first. Then add the second.</li>
+      <li>Wire and test one meter first. Then add the others one at a time.</li>
     </ul>
     <p class="warning">
       Never connect the external supply to the Arduino's 5V pin. The Arduino gets its power from the USB cable.
-      The external supply only powers the isolators.
+      The external supply only powers the isolators. The Arduino's 5V pin is only used to power the multiplexer chip.
     </p>
   </section>
 
@@ -56,16 +63,31 @@
     <ol>
       <li>Plug the supply's + wire into one rail of the breadboard (the + rail) and its − wire into the other rail (the − rail).</li>
       <li>Use a jumper to connect an Arduino GND pin to the − rail. All grounds must share this rail.</li>
+      <li>
+        Wire the multiplexer:
+        <ul>
+          <li>VCC to the Arduino <strong>5V</strong> pin</li>
+          <li>GND to the − rail</li>
+          <li>EN (enable) to the − rail. This keeps the chip turned on.</li>
+          <li>SIG (the common pin) to Arduino pin <strong>A0</strong></li>
+          <li>S0, S1, S2, and S3 to Arduino pins <strong>4, 5, 6, and 7</strong></li>
+        </ul>
+      </li>
       <li>Plug the pH probe into the BNC connector on the pH board.</li>
       <li>
         Use a 3-pin cable to connect the pH board to the isolator connector marked <strong>SEN</strong>.
         This carries power to the pH board and brings the signal back.
       </li>
       <li>
-        Connect the isolator's other connector. Its power input + goes to the + rail, its power input −
-        goes to the − rail, and its signal output (A) goes to Arduino pin <strong>A0</strong>.
+        Connect the isolator's other connector. Its power input + goes to the + rail and its power input −
+        goes to the − rail.
       </li>
-      <li>For a second meter, repeat steps 3 to 5 with a second pH board and isolator, and use Arduino pin <strong>A1</strong>.</li>
+      <li>
+        Connect the isolator's signal output (A) to the multiplexer channel for that meter. Meter 1 goes to
+        <strong>channel 0</strong>, meter 2 goes to <strong>channel 1</strong>, and so on. Meter 12 goes to
+        <strong>channel 11</strong>.
+      </li>
+      <li>Repeat steps 4 to 7 for each extra meter, using the next channel each time.</li>
       <li>
         Check every connection. Turn on the external supply first, then plug in the USB cable.
         The power light on each pH board should come on.
@@ -80,17 +102,25 @@
         <tr><td>External supply +</td><td>Breadboard + rail</td></tr>
         <tr><td>External supply −</td><td>Breadboard − rail</td></tr>
         <tr><td>Arduino GND</td><td>Breadboard − rail</td></tr>
+        <tr><td>Multiplexer VCC</td><td>Arduino 5V pin</td></tr>
+        <tr><td>Multiplexer GND</td><td>Breadboard − rail</td></tr>
+        <tr><td>Multiplexer EN (enable)</td><td>Breadboard − rail</td></tr>
+        <tr><td>Multiplexer SIG (common)</td><td>Arduino A0</td></tr>
+        <tr><td>Multiplexer S0, S1, S2, S3</td><td>Arduino pins 4, 5, 6, 7</td></tr>
         <tr><td>pH probe</td><td>pH board BNC connector</td></tr>
         <tr><td>pH board 3-pin cable</td><td>Isolator connector marked SEN</td></tr>
         <tr><td>Isolator power input +</td><td>Breadboard + rail</td></tr>
         <tr><td>Isolator power input −</td><td>Breadboard − rail</td></tr>
-        <tr><td>Isolator signal output (A)</td><td>Arduino A0 (meter 1) or A1 (meter 2)</td></tr>
+        <tr><td>Isolator signal output (A) for meter 1</td><td>Multiplexer channel 0</td></tr>
+        <tr><td>Isolator signal output (A) for meters 2 to 12</td><td>Multiplexer channels 1 to 11, in order</td></tr>
       </tbody>
     </table>
 
     <p class="tip">
-      Wire colors can be different on your cables, so go by the labels printed on the boards: + for power,
-      − for ground, and A for the analog signal.
+      Meter number 1 uses channel 0, so meter N always uses channel N minus 1. Leave the channels you do not use
+      empty. The pin names on your multiplexer board may be a little different, so go by the labels printed on it.
+      Wire colors can also be different on your cables, so go by the labels on the boards: + for power, − for
+      ground, and A for the analog signal.
     </p>
   </section>
 
@@ -111,8 +141,8 @@
     </div>
 
     <p class="tip">
-      The program reads meter 1 on A0 and meter 2 on A1. If you only use one meter, change
-      <code>USE_METER_2</code> to <code>false</code> and upload again.
+      The program reads up to 12 meters. Change <code>METER_COUNT</code> to the number of meters you connected
+      (1 to 12) and upload again. If you used different Arduino pins for S0 to S3, change <code>SELECT_PINS</code> too.
     </p>
   </section>
 
@@ -121,23 +151,32 @@
     <ol>
       <li>Click the magnifying glass at the top right of the Arduino IDE to open the <strong>Serial Monitor</strong>.</li>
       <li>Set the speed at the bottom right to <strong>9600 baud</strong>.</li>
-      <li>You should see new lines every second, like <code>1,7.02,2.51</code>. The three numbers are the meter, the pH, and the voltage.</li>
-      <li><strong>Close the Serial Monitor.</strong> Only one program can use the port at a time, and LeoBot needs it.</li>
+      <li>
+        You should see one new line for each meter every second, like <code>1,7.02,2.51</code>.
+        The three numbers are the meter, the pH, and the voltage.
+      </li>
+      <li><strong>Close the Serial Monitor.</strong> Only one program can use the port at a time, and pH Monitor needs it.</li>
     </ol>
+    <p class="tip">
+      If you see lines for meters you did not connect, lower <code>METER_COUNT</code>. If one meter's number changes
+      when you touch another meter, check that each meter is on its own channel. If it keeps happening, raise
+      <code>SETTLE_US</code> in the program and upload again.
+    </p>
   </section>
 
   <section class="card">
     <h2><span class="num">4</span> Calibrate each meter</h2>
     <p>
       Every pH probe is a little different, so calibrate before important tests. Do one meter at a time.
-      Each meter has its own small adjustment screw on the pH board and its own offset number in the program
-      (<code>OFFSET_1</code> and <code>OFFSET_2</code>).
+      Each meter has its own small adjustment screw on the pH board and its own offset number in the
+      <code>OFFSETS</code> list in the program. The first number in the list is for meter 1, the second is for meter 2,
+      and so on. While you calibrate one meter, only watch that meter's line in the Serial Monitor.
     </p>
     <ol>
       <li>Open the Serial Monitor again. Put the probe in the <strong>pH 7.00</strong> buffer and wait for the reading to settle.</li>
       <li>
         Subtract the pH you see from 7.00. That difference is your offset. For example, if it shows 6.88, the offset is 0.12.
-        Change <code>OFFSET_1</code> (or <code>OFFSET_2</code>) in the program, and upload again.
+        Put the number in that meter's place in the <code>OFFSETS</code> list, and upload again.
       </li>
       <li>Rinse the probe with deionized water. Put it in the <strong>pH 4.00</strong> buffer and wait about one minute.</li>
       <li>Turn the adjustment screw on the pH board slowly until the reading is about 4.00.</li>
@@ -154,27 +193,13 @@
   </section>
 
   <section class="card">
-    <h2><span class="num">5</span> Connect to LeoBot</h2>
+    <h2><span class="num">5</span> Connect to pH Monitor</h2>
     <ol>
       <li>Make sure the Serial Monitor is closed.</li>
-      <li>Open the main page of LeoBot. In <strong>Test Settings</strong>, click <strong>Refresh</strong> next to <strong>Arduino port</strong>.</li>
+      <li>Open the main page of pH Monitor. In <strong>Test Settings</strong>, click <strong>Refresh</strong> next to <strong>Arduino port</strong>.</li>
       <li>Choose the Arduino Leonardo from the list. After you upload a program, the board can show up on a different port, so refresh again if you do not see it.</li>
       <li>Enter a test name, set the test length, and click <strong>Start</strong>.</li>
     </ol>
-    <p class="warning">
-      The Arduino has to be plugged into the same computer that runs the LeoBot server. The online demo cannot
-      see your Arduino. It uses simulated readings instead.
-    </p>
-  </section>
-
-  <section class="card">
-    <h2><span class="num">6</span> Take care of the probe</h2>
-    <ul>
-      <li>Keep the probe wet in its storage solution (3N KCl) when you are not using it. Never let it dry out.</li>
-      <li>If the probe is new, or has not been used for a long time, soak it in the storage solution for about 8 hours first.</li>
-      <li>Rinse the probe with deionized water between liquids.</li>
-      <li>This kit is made for tests, not for staying in a liquid all the time. Take the probe out when the test is done.</li>
-      <li>Keep the BNC plug clean and dry.</li>
-    </ul>
+    <p>Each graph matches the meter number. Meter 1 is the meter on channel 0, and Meter 12 is the meter on channel 11.</p>
   </section>
 </main>

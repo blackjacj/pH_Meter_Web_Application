@@ -17,22 +17,44 @@ export class ArduinoInstructionsComponent {
     });
   }
 
-  sketch = `#define PIN_1 A0
-#define PIN_2 A1
-#define OFFSET_1 0.00        // calibration offset for meter 1
-#define OFFSET_2 0.00        // calibration offset for meter 2
-#define SAMPLING_INTERVAL 20
+  sketch = `#define SAMPLING_INTERVAL 20
 #define PRINT_INTERVAL 1000
 #define ARRAY_LENGTH 40
+#define MAX_METERS 12
 
-const bool USE_METER_2 = true;   // set to false if you only use one meter
+// How many meters are connected (1 to 12).
+// Connect them in order: meter 1 on multiplexer channel 0, meter 2 on channel 1, and so on.
+const int METER_COUNT = 12;
 
-int array1[ARRAY_LENGTH];
-int array2[ARRAY_LENGTH];
-int arrayIndex = 0;
+// Multiplexer connections
+const int SIG_PIN = A0;                   // multiplexer SIG (common) pin goes to A0
+const int SELECT_PINS[4] = {4, 5, 6, 7};  // S0, S1, S2, S3
+const unsigned int SETTLE_US = 100;       // wait after switching channels (microseconds)
 
-float voltage1 = 0, voltage2 = 0;
-float ph1 = 0, ph2 = 0;
+// Calibration offset for each meter (see the calibration steps)
+const float OFFSETS[MAX_METERS] = {
+  0.00, 0.00, 0.00, 0.00, 0.00, 0.00,
+  0.00, 0.00, 0.00, 0.00, 0.00, 0.00
+};
+
+int samples[MAX_METERS][ARRAY_LENGTH];
+int sampleIndex = 0;
+
+float voltages[MAX_METERS];
+float phValues[MAX_METERS];
+
+void selectChannel(int channel) {
+  for (int bit = 0; bit < 4; bit++) {
+    digitalWrite(SELECT_PINS[bit], (channel >> bit) & 1);
+  }
+  delayMicroseconds(SETTLE_US);
+}
+
+int readMeter(int channel) {
+  selectChannel(channel);
+  analogRead(SIG_PIN);            // throw away the first read after switching
+  return analogRead(SIG_PIN);
+}
 
 float averageArray(int* arr, int n) {
   long total = 0;
@@ -56,6 +78,10 @@ void printMeter(int meter, float ph, float voltage) {
 
 void setup() {
   Serial.begin(9600);
+  for (int bit = 0; bit < 4; bit++) {
+    pinMode(SELECT_PINS[bit], OUTPUT);
+    digitalWrite(SELECT_PINS[bit], LOW);
+  }
 }
 
 void loop() {
@@ -63,21 +89,23 @@ void loop() {
   static unsigned long printTime = millis();
 
   if (millis() - samplingTime > SAMPLING_INTERVAL) {
-    array1[arrayIndex] = analogRead(PIN_1);
-    array2[arrayIndex] = analogRead(PIN_2);
-    arrayIndex++;
-    if (arrayIndex == ARRAY_LENGTH) arrayIndex = 0;
+    for (int m = 0; m < METER_COUNT; m++) {
+      samples[m][sampleIndex] = readMeter(m);
+    }
+    sampleIndex++;
+    if (sampleIndex == ARRAY_LENGTH) sampleIndex = 0;
 
-    voltage1 = averageArray(array1, ARRAY_LENGTH) * 5.0 / 1024;
-    voltage2 = averageArray(array2, ARRAY_LENGTH) * 5.0 / 1024;
-    ph1 = 3.5 * voltage1 + OFFSET_1;
-    ph2 = 3.5 * voltage2 + OFFSET_2;
+    for (int m = 0; m < METER_COUNT; m++) {
+      voltages[m] = averageArray(samples[m], ARRAY_LENGTH) * 5.0 / 1024;
+      phValues[m] = 3.5 * voltages[m] + OFFSETS[m];
+    }
     samplingTime = millis();
   }
 
   if (millis() - printTime > PRINT_INTERVAL) {
-    printMeter(1, ph1, voltage1);
-    if (USE_METER_2) printMeter(2, ph2, voltage2);
+    for (int m = 0; m < METER_COUNT; m++) {
+      printMeter(m + 1, phValues[m], voltages[m]);
+    }
     printTime = millis();
   }
 }`;
