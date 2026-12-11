@@ -11,7 +11,7 @@
 This project is an independently developed full-stack application that lets a chemistry lab run pH tests with a DIY Arduino setup. Each user has an account. They can start a test, watch up to 12 live line graphs update every second, and save the readings to a database. Tests can be named, searched, edited, and deleted, and the results can be downloaded as a CSV file.
 
 ## Live web application demo!
-![Click here to try it out!](https://ph-monitor-jwnr.onrender.com)
+[Click here to try it out!](https://ph-monitor-jwnr.onrender.com)
 This live website uses fake pH readings, so no arduino plug in is needed.
 
 ## Features
@@ -99,8 +99,8 @@ npx serve -s dist/<your-project-name>/browser -l 4200
 Then open `http://localhost:4200`.
 
 ## Run and Build Files
-**Start pH Monitor.bat**: Runs the commands to start the application with a desktop shortcut
-**Rebuild Angular.bat**: Rebuilds the angular frontend if changes are made. Only needs to be ran once per change.
+- **Start pH Monitor.bat**: Runs the commands to start the application with a desktop shortcut
+- **Rebuild Angular.bat**: Rebuilds the angular frontend if changes are made. Only needs to be ran once per change.
 
 ## Security
 
