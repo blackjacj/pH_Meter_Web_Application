@@ -2,67 +2,114 @@
 
 ## Highlights
  - Makes running pH dependent experiments for chemistry labs much easier!
- - Displays real time pH readings to a graph to show how the pH level of a substance changes over time.
- - Will have an instruction page to show how to setup an external Arduino pH meter so that it displays on the graph.
+ - Displays real time pH readings on graphs to show how the pH level of a substance changes over time.
+ - Supports up to 12 pH meters at once, using one Arduino and a multiplexer.
+ - Includes an instruction page that shows how to set up the Arduino pH meters.
 
 ## Overview
 
-This project is an independently developed full-stack application designed to allows a postgraduate chemistry lab student to configure line charts to display pH readings from an external Arduino setup. The user will be able to create tests that have these readings associated with them, and update and delete test names and notes to keep each user's tests organized.
+This project is an independently developed full-stack application that lets a chemistry lab run pH tests with a DIY Arduino setup. Each user has an account. They can start a test, watch up to 12 live line graphs update every second, and save the readings to a database. Tests can be named, searched, edited, and deleted, and the results can be downloaded as a CSV file.
 
-The goal is to all up to 12 pH meters to be displayed on the page at once, updating in real time. Currently, the page is setup to display 2 graphs only, but more will be added soon! 
+## Live web application demo!
+![Click here to try it out!](https://ph-monitor-jwnr.onrender.com)
+This live website uses fake pH readings, so no arduino plug in is needed.
 
-## Demo
-![Demo Video](./Screenshots/pH-Meter-Demo-1.gif)
+## Features
 
-
-
+- **Live graphs:** One graph per meter, updated every second while a test runs.
+- **Test length:** The user sets how long a test runs, and it stops by itself when the time is up.
+- **Accounts:** Register, log in, log out, change password, and delete account.
+- **Password reset:** A reset link is sent by email. (for local application only)
+- **Tests page:** View, search by date, rename, add notes, and delete saved tests.
+- **CSV export:** One row per second, with a column for each meter that was used. The header has the date, time, and test name.
+- **How To page:** Explains how to use the application.
+- **Arduino Setup page:** Explains how to build and connect the pH meters.
 
 ## Technologies Used
 
-- **Frontend:** Angular
-- **Backend:** Python, Flask
+- **Frontend:** Angular 17, Angular Material, Chart.js (ng2-charts)
+- **Backend:** Python, Flask, flask-smorest, Marshmallow
+- **Authentication:** JWT (flask-jwt-extended)
 - **ORM:** SQLAlchemy
-- **Database:** MySQL
-- **Hardware Integration:** Arduino (USB-based data collection in development)
+- **Database:** SQLite, PostgreSQL for the live demo
+- **Testing:** pytest, Postman
+- **Hardware:** Arduino Leonardo, DFRobot Gravity pH sensor kits (SEN0161), DFRobot signal isolators (DFR0504), CD74HC4067 multiplexer
 
-## Application Architecture
-
-The application uses a full-stack architecture consisting of an Angular frontend, a Flask backend, and a MySQL database.
-
-- **Frontend:** Provides the user interface for managing experiments and interacting with experimental data.
-- **Backend:** Handles application logic and database interactions through Flask and SQLAlchemy.
-- **Database:** Stores experiment-related information and associated test data.
-- **Hardware Integration:** Planned Arduino USB integration will enable the application to receive pH measurements directly from the meter.
-
-### Installation
+## Installation
 
 Clone the repository:
 
 ```bash
 git clone https://github.com/blackjacj/pH_Meter_Web_Application.git
-cd <repository-directory>
+cd pH_Meter_Web_Application
 ```
+
+### Backend
+
+```bash
+cd Backend
+python -m venv venv
+venv\Scripts\activate
+pip install -r requirements.txt
+```
+
+Create a `.env` file in the `Backend` folder:
+
+```
+JWT_SECRET_KEY=your-long-random-secret
+MAIL_ADDRESS=your-gmail-address
+MAIL_APP_PASSWORD=your-gmail-app-password
+APP_BASE_URL=http://localhost:4200
+```
+
+(The email address and password are used for the forgot and reset password function)
+Do not upload the `.env` file to GitHub.
+
+Start the backend:
+
+```bash
+python app.py
+```
+
+For the lab computer, a production server is better:
+
+```bash
+pip install waitress
+waitress-serve --listen=127.0.0.1:5000 --call app:create_app
+```
+
+### Frontend
 
 The frontend was generated with Angular CLI version 17.3.17.
 
 ```bash
 npm install -g @angular/cli@17.3.17
-```
-
-#### To run the angular app, enter these into a new terminal
-
-```bash
 cd Frontend
+npm install
 ng serve --open
 ```
 
-## Development Status
+To run it all the time in the lab, build it once and serve the files:
 
-This project is actively being developed. Current and planned work includes:
+```bash
+ng build
+npx serve -s dist/<your-project-name>/browser -l 4200
+```
 
-- Arduino USB integration for live pH measurement collection.
-- Real-time visualization of pH readings.
-- User authentication and access control for individual experiments.
+Then open `http://localhost:4200`.
+
+## Run and Build Files
+**Start pH Monitor.bat**: Runs the commands to start the application with a desktop shortcut
+**Rebuild Angular.bat**: Rebuilds the angular frontend if changes are made. Only needs to be ran once per change.
+
+## Security
+
+- Passwords are hashed.
+- Every route except register, login, and password reset needs a JWT token.
+- Users can only see and change their own tests.
+- Password reset links are stored hashed and expire.
+- Rate limits protect the login, register, and reset routes.
+- Inputs are checked on the backend with Marshmallow.
 
 ## Author
 

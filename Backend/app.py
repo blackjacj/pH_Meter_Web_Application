@@ -2,6 +2,9 @@ import os
 import secrets
 from datetime import timedelta
 
+from dotenv import load_dotenv
+load_dotenv()
+
 from flask import Flask, jsonify
 from flask_smorest import Api
 from flask_jwt_extended import JWTManager
